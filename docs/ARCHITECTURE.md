@@ -2,23 +2,32 @@
 
 ## Purpose
 
-`io.github.trysac:kotlin-sse-resume-client` is a small, dependency-free Kotlin library: A server-sent events client for Kotlin that survives cuts and never loses or repeats text
+`io.github.trysac:kotlin-sse-resume-client` is a Kotlin/JVM library: a server-sent events client
+that survives cuts and never loses or repeats text.
 
 ## Shape
 
 ```text
-caller code --> package io.github.trysac.kotlin_sse_resume_client (src/main/kotlin)
-                    |
-                    +-- objects and top-level functions that are pure; no I/O, no global mutable state
-                    +-- internal or private helpers (optional)
+caller code --> Flow<SseEvent>.chatDeltas() --> SseClient --> SseTransport <-- KtorSseTransport (Ktor)
+                                                   |
+                                                   +-- SseParser (bytes to events)
+                                                   +-- RetryPolicy (backoff and jitter)
 ```
 
-- **Public API**: every public declaration of the package. `internal` and `private` declarations
-  may change without a major version.
-- **Errors**: invalid input throws an `IllegalArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`. The library never prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an `InputStream`, a `Reader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
+- **Public API**: `SseParser`, `SseEvent`, `SseRequest`, `SseOptions`, `SseClient`,
+  `SseTransport`, `KtorSseTransport`, `ResumeNotSupportedException`, `EventTooLargeException`,
+  `ChatDelta` and `chatDeltas`. `internal` and `private` declarations may change without a major
+  version.
+- **Layering**: one file per type and each responsibility in one place only. `SseParser` turns
+  byte chunks into events, `SseClient` reconnects and deduplicates, `RetryPolicy` computes the
+  backoff, and `ChatDeltas` adapts events to OpenAI-compatible chat answers. No Ktor type appears
+  outside `KtorSseTransport.kt`; JSON is read with the dynamic `JsonElement` API because the
+  serialization compiler plugin is not in the build.
+- **Errors**: a cut after events were delivered without a resume id raises
+  `ResumeNotSupportedException`, an event above `maxEventBytes` raises `EventTooLargeException`,
+  and invalid input throws an `IllegalArgumentException`. The library never prints or exits.
+- **Side effects**: only through the injected `SseTransport` and `Random`; `SseClient.events` is a
+  cold `Flow<SseEvent>` and starts no coroutine or connection before it is collected.
 
 ## Quality contract
 
