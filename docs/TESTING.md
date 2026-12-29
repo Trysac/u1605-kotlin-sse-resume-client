@@ -15,7 +15,9 @@ java scripts/Check.java         # every gate, as CI and the factory run it
   exceptions (`assertThrows<T>`) and their messages.
 - Property tests (jqwik `@Property`) state invariants such as idempotence or round trips.
 - Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+- Tests are deterministic: no network, no wall clock, no dependence on test order. One exception:
+  `RealServerResumeTest` uses a real HTTP engine and a server on `127.0.0.1`, because a mock engine
+  cannot show how a cut connection really ends.
 
 ## Tiers
 

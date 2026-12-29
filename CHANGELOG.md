@@ -9,4 +9,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Initial project structure from the factory utility template.
+- A resumable server-sent-events client (`SseParser`, `SseTransport`/`KtorSseTransport`, `SseClient` with backoff, jitter, `Last-Event-ID` and duplicate-id dropping) plus `chatDeltas()` for OpenAI-compatible chat streams
+
+### Fixed
+
+- A connection cut at the wrong moment is no longer taken for the end of the answer: `KtorSseTransport` now fails with the cause that closed the body, so the client resumes
