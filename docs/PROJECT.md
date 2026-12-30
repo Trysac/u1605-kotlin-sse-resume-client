@@ -38,7 +38,8 @@ by the model from a written specification with a fixed design; the gates are the
 
 - Design: the specification asked for the `timeout` flow operator as silence limit. That operator can drop the last
   fragment before a cut, so the resumed text lost a piece. The replacement waits for each fragment separately.
-- By hand, after the gates were green:
+- The self-hosted model did not finish this project alone. After its gates were green, a separate AI coding assistant
+  session corrected the code, the tests and the documentation by hand (+381/-64 lines, about 60 minutes):
   - An HTTP error status now fails with its code. Before, the body of an error answer was read as a stream.
   - The byte limit now also stops a line that never ends.
   - A cut could be taken for the normal end of the answer, so text was lost without an error. Ktor reports "no more
